@@ -41,7 +41,6 @@
 
 /* === DARK MODE OVERRIDES === */
 :host-context(body.dark-mode) {
-
   --bg-hero: #121212;
   --bg-about: #1a1a1a;
   --bg-projects: #242424;
@@ -123,7 +122,6 @@
   justify-items: center;
 }
 
-
 .contact-item {
   display: flex;
   align-items: center;
@@ -154,7 +152,6 @@
   color: var(--text-label);
   font-weight: 800;
 }
-
 
 .contact-label {
   font-weight: 700;
@@ -199,7 +196,6 @@
   transform: translateY(-1px);
 }
 
-
 .resume-download {
   margin-top: 2rem;
   display: flex;
@@ -233,7 +229,6 @@
   margin: 0;
 }
 
-
 .contact-section {
   min-height: 100vh;
   padding: 4rem 2rem;
@@ -258,7 +253,7 @@
   border: 1px solid var(--border-main);
 }
 .contact-title {
-  font-size: 3rem;
+  font-size: 2.5rem;
   font-weight: 700;
   margin-bottom: 1rem;
   color: var(--text-h1);
