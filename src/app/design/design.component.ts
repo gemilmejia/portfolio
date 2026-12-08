@@ -48,6 +48,17 @@ export class DesignComponent implements OnDestroy {
   selectedItem: DesignItem | null = null;
   isPreviewOpen = false;
 
+  // Controls the image preview zoom level.
+  zoomLevel = 1;
+
+  isPanning = false;
+  panOffsetX = 0;
+  panOffsetY = 0;
+  private panStartX = 0;
+  private panStartY = 0;
+  private panStartOffsetX = 0;
+  private panStartOffsetY = 0;
+
   @HostListener('document:keydown.escape')
   handleEscapeKey(): void {
     if (this.isPreviewOpen) {
@@ -73,6 +84,69 @@ export class DesignComponent implements OnDestroy {
     if (typeof document !== 'undefined') {
       document.body.style.overflow = '';
     }
+  }
+
+  // Increases the image zoom level up to 500%.
+  zoomIn(): void {
+    this.updateZoom(Math.min(this.zoomLevel + 0.25, 5));
+  }
+
+  zoomOut(): void {
+    this.updateZoom(Math.max(this.zoomLevel - 0.25, 0.5));
+  }
+
+  resetZoom(): void {
+    this.updateZoom(1);
+  }
+
+  private updateZoom(nextZoom: number): void {
+    if (nextZoom === this.zoomLevel) return;
+
+    this.zoomLevel = nextZoom;
+    this.panOffsetX = 0;
+    this.panOffsetY = 0;
+  }
+
+  startPan(event: PointerEvent): void {
+    if (this.zoomLevel <= 1) return;
+
+    const image = event.currentTarget as HTMLImageElement;
+
+    this.isPanning = true;
+    this.panStartX = event.clientX;
+    this.panStartY = event.clientY;
+    this.panStartOffsetX = this.panOffsetX;
+    this.panStartOffsetY = this.panOffsetY;
+
+    image.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  }
+
+  panImage(event: PointerEvent): void {
+    if (!this.isPanning) return;
+
+    const image = event.currentTarget as HTMLImageElement;
+    const container = image.parentElement;
+    if (!container) return;
+
+    const maxPanX = Math.max(
+      0,
+      (image.offsetWidth * this.zoomLevel - container.clientWidth) / 2,
+    );
+    const maxPanY = Math.max(
+      0,
+      (image.offsetHeight * this.zoomLevel - container.clientHeight) / 2,
+    );
+
+    const requestedX = this.panStartOffsetX + (event.clientX - this.panStartX);
+    const requestedY = this.panStartOffsetY + (event.clientY - this.panStartY);
+
+    this.panOffsetX = Math.max(-maxPanX, Math.min(maxPanX, requestedX));
+    this.panOffsetY = Math.max(-maxPanY, Math.min(maxPanY, requestedY));
+  }
+
+  endPan(): void {
+    this.isPanning = false;
   }
 
   ngOnDestroy(): void {

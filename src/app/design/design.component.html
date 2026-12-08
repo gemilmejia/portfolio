@@ -7,8 +7,16 @@
     </p>
     <div class="design-grid">
       <article class="design-card" *ngFor="let item of designItems">
-        <figure class="design-image">
-          <img [src]="item.image" [alt]="item.alt" loading="lazy" decoding="async" />
+        <figure
+          class="design-image"
+          [class.design-image--portrait]="item.title === 'CarsPH UI Design'"
+        >
+          <img
+            [src]="item.image"
+            [alt]="item.alt"
+            loading="lazy"
+            decoding="async"
+          />
           <button
             type="button"
             class="preview-button"
@@ -17,7 +25,9 @@
             title="Preview image"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M10.5 4a6.5 6.5 0 1 0 4.06 11.06l4.44 4.44 1.41-1.41-4.44-4.44A6.5 6.5 0 0 0 10.5 4Zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z"/>
+              <path
+                d="M10.5 4a6.5 6.5 0 1 0 4.06 11.06l4.44 4.44 1.41-1.41-4.44-4.44A6.5 6.5 0 0 0 10.5 4Zm0 2a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z"
+              />
             </svg>
           </button>
           <figcaption class="design-overlay">{{ item.overlay }}</figcaption>
@@ -39,6 +49,37 @@
     (click)="closePreview()"
   >
     <div class="preview-modal__content" (click)="$event.stopPropagation()">
+      <!-- Zoom controls -->
+      <div class="preview-zoom-controls">
+        <button
+          type="button"
+          (click)="zoomOut()"
+          aria-label="Zoom out"
+          title="Zoom out"
+        >
+          −
+        </button>
+
+        <button
+          type="button"
+          (click)="resetZoom()"
+          aria-label="Reset zoom"
+          title="Reset zoom"
+        >
+          {{ zoomLevel * 100 + "%" }}
+        </button>
+
+        <button
+          type="button"
+          (click)="zoomIn()"
+          aria-label="Zoom in"
+          title="Zoom in"
+        >
+          +
+        </button>
+      </div>
+
+      <!-- Close button -->
       <button
         type="button"
         class="preview-modal__close"
@@ -48,11 +89,29 @@
         ×
       </button>
 
+      <!-- Selected design image -->
       <img
         *ngIf="selectedItem"
         [src]="selectedItem.image"
         [alt]="selectedItem.alt"
         class="preview-modal__image"
+        [style.transform]="
+          'translate3d(' +
+          panOffsetX +
+          'px, ' +
+          panOffsetY +
+          'px, 0) scale(' +
+          zoomLevel +
+          ')'
+        "
+        draggable="false"
+        (pointerdown)="startPan($event)"
+        (pointermove)="panImage($event)"
+        (pointerup)="endPan()"
+        (pointercancel)="endPan()"
+        (lostpointercapture)="endPan()"
+        [class.is-panning]="isPanning"
+        [class.is-zoomed]="zoomLevel > 1"
       />
     </div>
   </div>
